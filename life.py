@@ -85,6 +85,19 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, default=None, help="random seed for reproducible soup")
     args = ap.parse_args(argv)
 
+    if args.width <= 0 or args.height <= 0:
+        ap.error("--width and --height must be positive")
+    if not 0 <= args.density <= 1:
+        ap.error("--density must be between 0 and 1")
+    if args.speed <= 0:
+        ap.error("--speed must be positive")
+    if args.generations < 0:
+        ap.error("--generations must not be negative")
+    if args.pattern:
+        pattern = PATTERNS[args.pattern]
+        if max(x for x, _ in pattern) + 1 > args.width or max(y for _, y in pattern) + 1 > args.height:
+            ap.error(f"pattern {args.pattern!r} does not fit on a {args.width}x{args.height} board")
+
     if args.pattern:
         cells = place(PATTERNS[args.pattern], args.width, args.height)
     else:
